@@ -250,7 +250,7 @@ void LogAllTrains()
 		int j;
 		for(j=0;j<train_con.signal.size();j++)
 			{
-			log1=log1+" "+ (cast<zxSignalLink>(Signals.DBSE[ train_con.signal[j] ]).Object).sign.GetName();
+			log1=log1+" "+ train_con.signal[j].sign.GetName();
 			}
 
 		Interface.Log(log1);
@@ -272,7 +272,7 @@ void LowerMaxLimits(TrainContainer train_con, int prior)	// поиск минимального п
 			{
 			if(train_con.state[i]>=2 and train_con.state[i]<=3)
 				{
-				zxSignal sig = (cast<zxSignalLink>(Signals.DBSE[(train_con.signal[i])].Object)).sign;
+				zxSignal sig = (train_con.signal[i]).sign;
 				
 				if((!(sig.Type & zxSignal.ST_UNLINKED) or sig.x_mode) and (sig.MainState != zxIndication.STATE_B) and (sig.MainState != 0))
 					{
@@ -302,7 +302,7 @@ void LowerMaxLimits(TrainContainer train_con, int prior)	// поиск минимального п
 			}
 		for(i=0;i<train_con.speed_object.size();i++)
 			{
-			zxSpeedObject speed_obj = cast<zxSpeedObject>(SpeedObjects.DBSE[(train_con.speed_object[i])].Object);
+			zxSpeedObject speed_obj = (train_con.speed_object[i]);
 			if(speed_obj.max_speed_pass > 0)
 				{
 				if(!any_speed)
@@ -321,7 +321,7 @@ void LowerMaxLimits(TrainContainer train_con, int prior)	// поиск минимального п
 				{
 				if(train_con.state[i]>=2 and train_con.state[i]<=3)
 					{
-					zxSignal sig = (cast<zxSignalLink>(Signals.DBSE[(train_con.signal[i])].Object)).sign;
+					zxSignal sig = (train_con.signal[i]).sign;
 
 					if((!(sig.Type & zxSignal.ST_UNLINKED) or sig.x_mode) and (sig.MainState != zxIndication.STATE_B))
 						sig.SetSpeedLimit(max_speed);
@@ -331,7 +331,7 @@ void LowerMaxLimits(TrainContainer train_con, int prior)	// поиск минимального п
 				}
 			for(i=0;i<train_con.speed_object.size();i++)
 				{
-				zxSpeedObject speed_obj = cast<zxSpeedObject>(SpeedObjects.DBSE[(train_con.speed_object[i])].Object);
+				zxSpeedObject speed_obj = (train_con.speed_object[i]);
 				speed_obj.SetSpeedLimit(max_speed);
 				}
 			}
@@ -346,7 +346,7 @@ void LowerMaxLimits(TrainContainer train_con, int prior)	// поиск минимального п
 			{
 			if(train_con.state[i]>=2 and train_con.state[i]<=3)
 				{
-				zxSignal sig = (cast<zxSignalLink>(Signals.DBSE[(train_con.signal[i])].Object)).sign;
+				zxSignal sig = (train_con.signal[i]).sign;
 
 				if((!(sig.Type & zxSignal.ST_UNLINKED) or sig.x_mode) and (sig.MainState != zxIndication.STATE_B) and (sig.MainState != 0))
 					{
@@ -376,7 +376,7 @@ void LowerMaxLimits(TrainContainer train_con, int prior)	// поиск минимального п
 			}
 		for(i=0;i<train_con.speed_object.size();i++)
 			{
-			zxSpeedObject speed_obj = cast<zxSpeedObject>(SpeedObjects.DBSE[(train_con.speed_object[i])].Object);
+			zxSpeedObject speed_obj = (train_con.speed_object[i]);
 			if(speed_obj.max_speed_cargo > 0)
 				{
 				if(!any_speed)
@@ -395,7 +395,7 @@ void LowerMaxLimits(TrainContainer train_con, int prior)	// поиск минимального п
 				{
 				if(train_con.state[i]>=2 and train_con.state[i]<=3)
 					{
-					zxSignal sig = (cast<zxSignalLink>(Signals.DBSE[(train_con.signal[i])].Object)).sign;
+					zxSignal sig = (train_con.signal[i]).sign;
 					
 					if((!(sig.Type & zxSignal.ST_UNLINKED) or sig.x_mode) and (sig.MainState != zxIndication.STATE_B))
 						sig.SetSpeedLimit(max_speed);
@@ -405,7 +405,7 @@ void LowerMaxLimits(TrainContainer train_con, int prior)	// поиск минимального п
 				}
 			for(i=0;i<train_con.speed_object.size();i++)
 				{
-				zxSpeedObject speed_obj = cast<zxSpeedObject>(SpeedObjects.DBSE[(train_con.speed_object[i])].Object);
+				zxSpeedObject speed_obj = (train_con.speed_object[i]);
 				
 				speed_obj.SetSpeedLimit(max_speed);
 				}
@@ -419,7 +419,7 @@ void LowerMaxLimits(TrainContainer train_con, int prior)	// поиск минимального п
 
 void TrainCatcher(zxSignal entered_sign, Train curr_train)
 	{
-	int number=entered_sign.OwnId;
+	int number = -1;	//entered_sign.OwnId;
 	if(number<0)							// база светофоров ещё непроиндексирована, но уже построена
 		number=Signals.Find(entered_sign.GetName());
 
@@ -482,11 +482,11 @@ void TrainCatcher(zxSignal entered_sign, Train curr_train)
 
 		train_con.HighSpeed=high_speed;
 
-		train_con.signal=new int[1];
-		train_con.signal[0]=number;
+		train_con.signal=new zxSignalLink[1];
+		train_con.signal[0]=cast<zxSignalLink>(Signals.DBSE[number].Object);
 		train_con.state=new int[1];
 		train_con.state[0]=state1;
-		train_con.speed_object=new int[0];
+		train_con.speed_object=new zxSpeedObject[0];
 
 
 		(cast<zxSignalLink>(Signals.DBSE[number].Object)).sign.AddTrainId(curr_train.GetGameObjectID());
@@ -508,17 +508,17 @@ void TrainCatcher(zxSignal entered_sign, Train curr_train)
 
 		while(i<size1 and !exist)
 			{
-			if(train_con.signal[i] == number)
+			if(train_con.signal[i] == Signals.DBSE[number].Object)
 				exist=true;
 			i++;
 			}
 
 		if(!exist)		// но не на этот
 			{
-			train_con.signal[size1,size1]=new int[1];
+			train_con.signal[size1,size1]=new zxSignalLink[1];
 			train_con.state[size1,size1]=new int[1];
 
-			train_con.signal[size1]=number;
+			train_con.signal[size1]=cast<zxSignalLink>(Signals.DBSE[number].Object);
 			train_con.state[size1]=state1;
 
 			train_con.HighSpeed=high_speed;
@@ -578,9 +578,9 @@ void RemoveTrain(Message msg)
 
 		for(i=0;i<train_con.signal.size();i++)
 			{
-			int number = train_con.signal[i];
-			(cast<zxSignalLink>(Signals.DBSE[number].Object)).sign.RemoveTrainId(train_id);
-			UpdateSignState( (cast<zxSignalLink>(Signals.DBSE[number].Object)).sign,5,-1);
+			zxSignalLink lnk = train_con.signal[i];
+			lnk.sign.RemoveTrainId(train_id);
+			UpdateSignState( lnk.sign,5,-1);
 			}
 
 		train_con.signal[0, ] = null;
@@ -660,7 +660,7 @@ void TrainCleaner(zxSignal entered_sign, Train curr_train, int train_nmb, int si
 
 	if(sign_numb < 0)
 		{
-		int number=entered_sign.OwnId;
+		int number = -1;	//entered_sign.OwnId;
 		if(number<0)							// база светофоров ещё непроиндексирована
 			number=Signals.Find(entered_sign.GetName());
 
@@ -668,7 +668,7 @@ void TrainCleaner(zxSignal entered_sign, Train curr_train, int train_nmb, int si
 		int size1 = train_con.signal.size();
 		while(sign_numb<0 and i<size1)
 			{
-			if(train_con.signal[i] == number)
+			if(train_con.signal[i] == Signals.DBSE[number].Object)
 				sign_numb = i;
 			i++;
 			}
@@ -721,7 +721,7 @@ void TrainCleaner(zxSignal entered_sign, Train curr_train, int train_nmb, int si
 		}
 	else
 		{
-		Interface.Log("Signal "+entered_sign.privateName+"@"+entered_sign.stationName+" id " + entered_sign.OwnId + " not in train "+train_arr.DBSE[train_nmb].a+" array");
+		Interface.Log("Signal "+entered_sign.privateName+"@"+entered_sign.stationName+" id " + /*entered_sign.OwnId +*/ " not in train "+train_arr.DBSE[train_nmb].a+" array");
 		
 /*		string temp;
 		int i = 0;
@@ -800,7 +800,7 @@ void TrainSpeedTriggerCatcher(Message msg)
 
 
 
-	int number=entered_object.OwnId;
+	int number = -1;	//entered_object.OwnId;
 	if(number<0)							// база светофоров ещё непроиндексирована
 		number=SpeedObjects.Find(entered_object.GetName());
 
@@ -838,9 +838,9 @@ void TrainSpeedTriggerCatcher(Message msg)
 
 		train_con.HighSpeed=false;
 
-		train_con.speed_object=new int[1];
-		train_con.speed_object[0] = number;
-		train_con.signal=new int[0];
+		train_con.speed_object=new zxSpeedObject[1];
+		train_con.speed_object[0] = entered_object;
+		train_con.signal=new zxSignalLink[0];
 		train_con.state=new int[0];
 
 
@@ -861,15 +861,15 @@ void TrainSpeedTriggerCatcher(Message msg)
 
 		while(i<size1 and !exist)
 			{
-			if(train_con.speed_object[i] == number)
+			if(train_con.speed_object[i] == entered_object)
 				exist=true;
 			i++;
 			}
 
 		if(!exist)		// но не на этот
 			{
-			train_con.speed_object[size1,size1]=new int[1];
-			train_con.speed_object[size1] = number;
+			train_con.speed_object[size1,size1]=new zxSpeedObject[1];
+			train_con.speed_object[size1] = entered_object;
 
 			// перевыставление скоростей
 
@@ -899,7 +899,7 @@ void TrainSpeedTriggerCleaner(Message msg)
 		return;
 		}
 
-	int number=entered_object.OwnId;
+	int number = -1;	//entered_object.OwnId;
 	if(number<0)							// база светофоров ещё непроиндексирована
 		number=SpeedObjects.Find(entered_object.GetName());
 
@@ -916,7 +916,7 @@ void TrainSpeedTriggerCleaner(Message msg)
 		int size1 = train_con.speed_object.size();
 		while(num1<0 and i<size1)
 			{
-			if(train_con.speed_object[i] == number)
+			if(train_con.speed_object[i] == entered_object)
 				num1 = i;
 			i++;
 			}
@@ -996,7 +996,7 @@ void ReUpdateSignals()
 		{
 		zxSignal sign = (cast<zxSignalLink>(Signals.DBSE[i].Object)).sign;
 		sign.UpdateState(0, -1);
-		sign.OwnId = i;
+		// sign.OwnId = i;
 
 		Sniff(sign, "Object", "Enter", true);
 		Sniff(sign, "Object", "Leave", true);
@@ -1057,11 +1057,11 @@ thread void SignalInitiation()			// запуск светофоров
 		Sleep(2);
 		}
 
-	int i;
-	for(i=0;i<Signals.N;i++)
-		{
-		(cast<zxSignalLink>(Signals.DBSE[i].Object)).sign.OwnId = i;
-		}
+	// int i;
+	// for(i=0;i<Signals.N;i++)
+	// 	{
+	// 	(cast<zxSignalLink>(Signals.DBSE[i].Object)).sign.OwnId = i;
+	// 	}
 	
 
 	if(TrainzScript.GetTrainzVersion() >= 4.0)
@@ -1082,18 +1082,18 @@ thread void SpeedObjInitiation()			// запуск объектов ограничений скорости
 		Sleep(1);
 		}
 
-	int i;
-	for(i=0;i<SpeedObjects.N;i++)
-		(cast<zxSpeedObject>(SpeedObjects.DBSE[i].Object)).OwnId = i;
+	// int i;
+	// for(i=0;i<SpeedObjects.N;i++)
+	// 	(cast<zxSpeedObject>(SpeedObjects.DBSE[i].Object)).OwnId = i;
 
 
-	if(TrainzScript.GetTrainzBuild() >= 98695)
-		{
-		Sleep(10);
+	// if(TrainzScript.GetTrainzBuild() >= 98695)
+	// 	{
+	// 	Sleep(10);
 
-		for(i=0;i<SpeedObjects.N;i++)
-			(cast<zxSpeedObject>(SpeedObjects.DBSE[i].Object)).OwnId = i;
-		}
+	// 	for(i=0;i<SpeedObjects.N;i++)
+	// 		(cast<zxSpeedObject>(SpeedObjects.DBSE[i].Object)).OwnId = i;
+	// 	}
 	}
 
 
@@ -1328,7 +1328,7 @@ thread void CheckTrainList(int series)			// проверка поездов, подъезжающих к све
 
 				while((j<TC.signal.size()) and (i<train_arr.N))
 					{
-					zxSignal sig1 = (cast<zxSignalLink>(Signals.DBSE[ (TC.signal[j]) ].Object)).sign;
+					zxSignal sig1 = (TC.signal[j]).sign;
 
 					int state = TC.state[j];
 /*
@@ -1935,7 +1935,7 @@ public string  LibraryCall(string function, string[] stringParam, GSObject[] obj
 		zxSignalLink sign_link = cast<zxSignalLink>(Signals.DBSE[number].Object);
 
 		sign_link.sign = curr_signal;
-		sign_link.sign.OwnId = -1;
+		// sign_link.sign.OwnId = -1;
 
 
 		Sniff(curr_signal, "Object", "Enter", true);
@@ -1981,7 +1981,7 @@ public string  LibraryCall(string function, string[] stringParam, GSObject[] obj
 
 
 		zxSpeedObject speed_link = cast<zxSpeedObject>(SpeedObjects.DBSE[number].Object);
-		speed_link.OwnId = -1;
+		// speed_link.OwnId = -1;
 
 
 		Sniff(curr_speed_obj, "Object", "Enter", true);
@@ -2025,7 +2025,7 @@ public string  LibraryCall(string function, string[] stringParam, GSObject[] obj
 
 			if(temp_signal)
 				{
-				if(!temp_signal.Inited)
+				if(!temp_signal.Inited and GSTS.GetFacingRelativeToSearchDirection() == dirToFind)
 					return "";
 
 				if(!temp_signal.barrier_closed)
@@ -2130,7 +2130,7 @@ public string  LibraryCall(string function, string[] stringParam, GSObject[] obj
 
 			if(temp_signal)
 				{
-				if(!temp_signal.Inited)
+				if(!temp_signal.Inited and GSTS.GetFacingRelativeToSearchDirection() != dirToFind)
 					return "";
 
 				if(!temp_signal.barrier_closed)
