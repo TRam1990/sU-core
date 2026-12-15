@@ -3752,8 +3752,10 @@ void OnMeshAttached(Message msg) {
 		for (i = 0; i < n; ++i) {
 			if (lens_kit[i] == msg.minor[1]) {
 				MC.KozMeshes[i] = GetFXAttachment(msg.minor);
-				MC.KozMeshes[i].SetMeshVisible("default", set_lens[i], 0.0);
-				MC.kozirki[i] = true;
+				MC.kozirki[i] = MC.KozMeshes[i] and true;
+				if (MC.kozirki[i]) {
+					MC.KozMeshes[i].SetMeshVisible("default", set_lens[i], 0.0);
+				}
 			}
 		}
 	}
